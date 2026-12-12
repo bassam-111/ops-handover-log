@@ -50,3 +50,14 @@ assert r.status_code == 404, "missing note should 404"
 
 app_module.DB_PATH.unlink()
 print("All tests passed: index, filter, summary, add, detail, validation, 404.")
+
+r = client.post("/add", data={
+    "log_date": "2026-02-30", "shift": "Night",
+    "outgoing": "Sara", "incoming": "Bilal"})
+assert r.status_code == 400, "impossible date should be rejected, not stored"
+
+r = client.post("/add", data={
+    "log_date": "not-a-date", "shift": "Night",
+    "outgoing": "Sara", "incoming": "Bilal"})
+assert r.status_code == 400, "non-date should be rejected, not stored"
+print("Invalid log_date rejected (400): OK")

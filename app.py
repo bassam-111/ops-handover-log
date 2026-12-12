@@ -8,6 +8,7 @@ meeting. Run with:  python app.py   then open http://127.0.0.1:5000
 import csv
 import os
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 from flask import Flask, g, redirect, render_template, request, url_for
@@ -102,6 +103,11 @@ def add():
         if not log_date or shift not in SHIFTS or not outgoing or not incoming:
             return render_template("add.html", shifts=SHIFTS, error=(
                 "Date, shift, outgoing and incoming names are required.")), 400
+        try:
+            date.fromisoformat(log_date)
+        except ValueError:
+            return render_template("add.html", shifts=SHIFTS, error=(
+                "Date must be a real date (YYYY-MM-DD).")), 400
         db = get_db()
         db.execute(
             "INSERT INTO notes (log_date, shift, outgoing, incoming,"
